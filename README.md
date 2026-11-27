@@ -1,16 +1,104 @@
-# React + Vite
+# QueueLess – Appointment Booking System
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+QueueLess is a full-stack appointment booking web application designed to make appointment scheduling simple, convenient, and organized.
 
-Currently, two official plugins are available:
+Users can book appointments online and view their bookings, while administrators can manage appointments through an admin dashboard.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## 🚀 Features
 
-## React Compiler
+- Online appointment booking
+- View booked appointments
+- Admin dashboard
+- Appointment management
+- Backend API using Express.js
+- Database integration with MongoDB
+- Responsive React frontend
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 🛠️ Technologies Used
 
-## Expanding the Oxlint configuration
+| Technology | Purpose |
+|---|---|
+| React.js | Frontend development |
+| Node.js | Backend runtime |
+| Express.js | Backend API |
+| MongoDB | Database |
+| Mongoose | Database modeling |
+| CSS | Styling |
+| Git & GitHub | Version control |
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## 📁 Project Structure
+
+```text
+QueueLess/
+│
+├── public/
+├── src/
+│   ├── components/
+│   ├── pages/
+│   └── App.jsx
+│
+├── server/
+│   ├── models/
+│   ├── routes/
+│   └── middleware/
+│
+├── index.html
+├── package.json
+├── vite.config.js
+└── README.md
+```
+
+## 💻 Installation
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/anshikasrivastav03-svg/QueueLess.git
+```
+
+### 2. Open the project
+
+```bash
+cd QueueLess
+```
+
+### 3. Install frontend dependencies
+
+```bash
+npm install
+```
+
+### 4. Install backend dependencies
+
+```bash
+cd server
+npm install
+```
+
+### 5. Run the application
+
+Start the backend and frontend in separate terminals using their configured development commands.
+
+Configure the required database connection and environment variables before starting the backend.
+
+## 🎯 Project Objective
+
+The main objective of QueueLess is to simplify appointment scheduling through an easy-to-use web application and provide administrators with an organized way to manage appointments.
+
+## 🔮 Future Improvements
+
+- Online deployment
+- Email notifications
+- Improved appointment scheduling
+- Enhanced admin dashboard
+- Better user experience
+
+## 👩‍💻 Developer
+
+**Anshika Srivastava**
+
+GitHub: [@anshikasrivastav03-svg](https://github.com/anshikasrivastav03-svg)
+
+---
+
+⭐ If you find this project interesting, feel free to explore the repository!
