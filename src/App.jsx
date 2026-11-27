@@ -20,8 +20,10 @@ import AdminDashboard from './pages/AdminDashboard';
 import AdminLogin from './pages/AdminLogin';
 import About from './pages/About';
 
-const API_URL = 'http://localhost:5000/api/appointments';
-const AUTH_URL = 'http://localhost:5000/api/auth';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
+const API_URL = `${API_BASE_URL}/api/appointments`;
+const AUTH_URL = `${API_BASE_URL}/api/auth`;
 
 function AppContent() {
   const [appointments, setAppointments] = useState([]);

@@ -3407,3 +3407,89 @@ video {
     flex-direction: column;
   }
 }
+
+/* =================================
+   QUEUELESS - UI POLISH
+================================= */
+
+/* Consistent heading visibility */
+main h1,
+main h2,
+main h3,
+main h4,
+section h1,
+section h2,
+section h3,
+section h4 {
+  color: #142e55 !important;
+  opacity: 1 !important;
+}
+
+/* Hero and information cards */
+.hero-card h2,
+.hero-card h3,
+.hero-card h4 {
+  color: #142e55 !important;
+  opacity: 1 !important;
+}
+
+/* Booking and tracking form fields */
+input,
+textarea,
+select {
+  background-color: #ffffff !important;
+  color: #172033 !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 9px;
+}
+
+/* Input placeholder */
+input::placeholder,
+textarea::placeholder {
+  color: #8290a5 !important;
+  opacity: 1;
+}
+
+/* Input focus effect */
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+/* Form labels */
+label {
+  color: #18345c;
+  font-weight: 600;
+}
+
+/* Booking form headings */
+.booking-form h2,
+.booking-form h3 {
+  color: #142e55 !important;
+  opacity: 1 !important;
+}
+
+/* General paragraph readability */
+main p,
+section p {
+  color: #64748b;
+}
+
+/* CTA section heading visibility */
+.cta-section h2,
+.cta h2,
+.home-cta h2 {
+  color: #142e55 !important;
+  opacity: 1 !important;
+}
+
+/* Smooth visual appearance */
+input,
+textarea,
+select,
+button {
+  transition: all 0.25s ease;
+}
