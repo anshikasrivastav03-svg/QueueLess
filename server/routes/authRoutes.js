@@ -7,11 +7,12 @@ const adminAuth = require('../middleware/adminAuth');
 
 const cookieOptions = {
   httpOnly: true,
-  secure: process.env.NODE_ENV === 'production',
-  sameSite: 'lax',
+  secure: true,
+  sameSite: 'none',
   maxAge: 8 * 60 * 60 * 1000,
   path: '/'
 };
+
 
 // Admin Login
 router.post('/login', async (req, res) => {
