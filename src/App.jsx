@@ -19,6 +19,9 @@ import MyAppointments from './pages/MyAppointments';
 import AdminDashboard from './pages/AdminDashboard';
 import AdminLogin from './pages/AdminLogin';
 import About from './pages/About';
+import Register from './pages/Register';
+import UserLogin from './pages/UserLogin';
+import UserDashboard from './pages/UserDashboard';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
@@ -27,10 +30,16 @@ const AUTH_URL = `${API_BASE_URL}/api/auth`;
 
 function AppContent() {
   const [appointments, setAppointments] = useState([]);
+
+  // Admin authentication
   const [isAdmin, setIsAdmin] = useState(false);
   const [authChecking, setAuthChecking] = useState(true);
 
-  // Fetch appointments for authenticated admin
+  // Customer authentication
+  const [user, setUser] = useState(null);
+  const [userAuthChecking, setUserAuthChecking] = useState(true);
+
+  // Fetch appointments for admin
   const fetchAppointments = async () => {
     try {
       const response = await fetch(API_URL, {
@@ -49,9 +58,10 @@ function AppContent() {
     }
   };
 
-  // Check existing admin session
+  // Check existing admin and customer sessions
   useEffect(() => {
-    const checkAdminSession = async () => {
+    const checkSessions = async () => {
+      // Check admin session
       try {
         const response = await fetch(`${AUTH_URL}/me`, {
           credentials: 'include'
@@ -64,16 +74,34 @@ function AppContent() {
           setIsAdmin(false);
           setAppointments([]);
         }
-
       } catch (error) {
-        console.error('Session check failed:', error);
+        console.error('Admin session check failed:', error);
         setIsAdmin(false);
       } finally {
         setAuthChecking(false);
       }
+
+      // Check customer session
+      try {
+        const response = await fetch(`${AUTH_URL}/user/me`, {
+          credentials: 'include'
+        });
+
+        if (response.ok) {
+          const result = await response.json();
+          setUser(result.user);
+        } else {
+          setUser(null);
+        }
+      } catch (error) {
+        console.error('Customer session check failed:', error);
+        setUser(null);
+      } finally {
+        setUserAuthChecking(false);
+      }
     };
 
-    checkAdminSession();
+    checkSessions();
   }, []);
 
   // Admin login
@@ -100,7 +128,7 @@ function AppContent() {
       return true;
 
     } catch (error) {
-      console.error('Login error:', error);
+      console.error('Admin login error:', error);
       return false;
     }
   };
@@ -112,17 +140,85 @@ function AppContent() {
         method: 'POST',
         credentials: 'include'
       });
-
     } catch (error) {
-      console.error('Logout error:', error);
-
+      console.error('Admin logout error:', error);
     } finally {
       setIsAdmin(false);
       setAppointments([]);
     }
   };
 
-  // Public appointment booking
+  // CUSTOMER REGISTRATION
+  const handleUserRegister = async (formData) => {
+    try {
+      const response = await fetch(`${AUTH_URL}/register`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        credentials: 'include',
+        body: JSON.stringify(formData)
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || 'Registration failed');
+      }
+
+      // Automatically log in the newly registered customer
+      setUser(result.user);
+
+      return true;
+
+    } catch (error) {
+      console.error('Customer registration error:', error);
+      return error.message || 'Registration failed.';
+    }
+  };
+
+  // Customer login
+  const handleUserLogin = async (credentials) => {
+    try {
+      const response = await fetch(`${AUTH_URL}/user/login`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        credentials: 'include',
+        body: JSON.stringify(credentials)
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || 'Customer login failed');
+      }
+
+      setUser(result.user);
+      return true;
+
+    } catch (error) {
+      console.error('Customer login error:', error);
+      return false;
+    }
+  };
+
+  // Customer logout
+  const handleUserLogout = async () => {
+    try {
+      await fetch(`${AUTH_URL}/user/logout`, {
+        method: 'POST',
+        credentials: 'include'
+      });
+    } catch (error) {
+      console.error('Customer logout error:', error);
+    } finally {
+      setUser(null);
+    }
+  };
+
+  // Customer appointment booking
   const handleBooking = async (formData) => {
     try {
       const response = await fetch(API_URL, {
@@ -130,6 +226,7 @@ function AppContent() {
         headers: {
           'Content-Type': 'application/json'
         },
+        credentials: 'include',
         body: JSON.stringify(formData)
       });
 
@@ -235,7 +332,10 @@ function AppContent() {
 
   return (
     <div className="app">
-      <Navbar />
+      <Navbar
+        user={user}
+        onUserLogout={handleUserLogout}
+      />
 
       <main>
         <Routes>
@@ -244,11 +344,21 @@ function AppContent() {
             element={<Home appointments={[]} />}
           />
 
+          {/* Protected Customer Booking */}
           <Route
             path="/book"
-            element={<BookAppointment onBook={handleBooking} />}
+            element={
+              userAuthChecking ? (
+                <p className="auth-loading">Checking session...</p>
+              ) : !user ? (
+                <Navigate to="/register" replace />
+              ) : (
+                <BookAppointment onBook={handleBooking} />
+              )
+            }
           />
 
+          {/* Public appointment tracking */}
           <Route
             path="/appointments"
             element={<MyAppointments />}
@@ -259,13 +369,57 @@ function AppContent() {
             element={<About />}
           />
 
+          {/* Customer Registration */}
+          <Route
+            path="/register"
+            element={
+              userAuthChecking ? (
+                <p className="auth-loading">Checking session...</p>
+              ) : user ? (
+                <Navigate to="/book" replace />
+              ) : (
+                <Register onRegister={handleUserRegister} />
+              )
+            }
+          />
+
+          {/* Customer Login */}
+          <Route
+            path="/user/login"
+            element={
+              userAuthChecking ? (
+                <p className="auth-loading">Checking session...</p>
+              ) : user ? (
+                <Navigate to="/my-account" replace />
+              ) : (
+                <UserLogin onLogin={handleUserLogin} />
+              )
+            }
+          />
+
+          {/* Customer Dashboard */}
+          <Route
+            path="/my-account"
+            element={
+              userAuthChecking ? (
+                <p className="auth-loading">Checking session...</p>
+              ) : !user ? (
+                <Navigate to="/user/login" replace />
+              ) : (
+                <UserDashboard
+                  user={user}
+                  onLogout={handleUserLogout}
+                />
+              )
+            }
+          />
+
+          {/* Admin Login */}
           <Route
             path="/admin/login"
             element={
               authChecking ? (
-                <p className="auth-loading">
-                  Checking session...
-                </p>
+                <p className="auth-loading">Checking session...</p>
               ) : isAdmin ? (
                 <Navigate to="/admin" replace />
               ) : (
@@ -274,13 +428,12 @@ function AppContent() {
             }
           />
 
+          {/* Admin Dashboard */}
           <Route
             path="/admin"
             element={
               authChecking ? (
-                <p className="auth-loading">
-                  Checking admin session...
-                </p>
+                <p className="auth-loading">Checking admin session...</p>
               ) : !isAdmin ? (
                 <Navigate to="/admin/login" replace />
               ) : (

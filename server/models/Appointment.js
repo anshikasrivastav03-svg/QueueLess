@@ -1,3 +1,4 @@
+
 const mongoose = require('mongoose');
 
 const appointmentSchema = new mongoose.Schema({
@@ -6,6 +7,12 @@ const appointmentSchema = new mongoose.Schema({
     unique: true,
     sparse: true,
     immutable: true
+  },
+
+  userId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+    default: null
   },
 
   name: {

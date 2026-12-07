@@ -1,10 +1,18 @@
-import { useState } from 'react';
-import { NavLink, Link } from 'react-router-dom';
 
-function Navbar() {
+import { useState } from 'react';
+import { NavLink, Link, useNavigate } from 'react-router-dom';
+
+function Navbar({ user, onUserLogout }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const navigate = useNavigate();
 
   const closeMenu = () => setMenuOpen(false);
+
+  const handleLogout = async () => {
+    await onUserLogout();
+    closeMenu();
+    navigate('/');
+  };
 
   return (
     <nav className="navbar">
@@ -34,6 +42,32 @@ function Navbar() {
           My Appointments
         </NavLink>
 
+        {user ? (
+          <>
+            <NavLink to="/my-account" onClick={closeMenu}>
+              My Account
+            </NavLink>
+
+            <button
+              type="button"
+              className="nav-logout"
+              onClick={handleLogout}
+            >
+              Logout
+            </button>
+          </>
+        ) : (
+          <>
+            <NavLink to="/register" onClick={closeMenu}>
+              Register
+            </NavLink>
+
+            <NavLink to="/user/login" onClick={closeMenu}>
+              Login
+            </NavLink>
+          </>
+        )}
+
         <NavLink to="/admin" onClick={closeMenu}>
           Admin
         </NavLink>
@@ -43,7 +77,7 @@ function Navbar() {
         </NavLink>
       </div>
 
-      <Link to="/book" className="nav-button">
+      <Link to="/book" className="nav-button" onClick={closeMenu}>
         Get Started
       </Link>
     </nav>
